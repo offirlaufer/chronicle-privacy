@@ -1,0 +1,7 @@
+# Everything here is public. A 404 on this file already meant allow-all, so the
+# point of writing it down is the Sitemap line: that is how the sitemap is found
+# without being submitted by hand, and it is what the other crawlers read.
+User-agent: *
+Allow: /
+
+Sitemap: https://chroniclehealth.app/sitemap.xml

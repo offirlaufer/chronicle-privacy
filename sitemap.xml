@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Three pages, because the site has three. Both languages are served from the
+     SAME url and switched in the browser, so there are no per-language urls to
+     list and no hreflang alternates: inventing ?lang= entries here would point
+     Google at addresses the site does not serve. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://chroniclehealth.app/</loc>
+    <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://chroniclehealth.app/privacy/</loc>
+    <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://chroniclehealth.app/terms/</loc>
+    <lastmod>2026-11-26</lastmod>
+  </url>
+</urlset>
