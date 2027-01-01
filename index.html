@@ -1,110 +1,24 @@
 <!doctype html>
-<html lang="he" dir="rtl"><!-- replaced at runtime by the language picker below; these are the no-JS fallback -->
+<html lang="he" dir="rtl" data-lang="he"><!-- one language per document; see tools/build_site.py -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- Which language this visitor gets.
-     Runs before paint, because setting it after would show one language and
-     then swap it. Order: a choice they made before, else the browser's own
-     preference, else English - the English edition is the one aimed at
-     people who arrive without a preference we can read.
-     If this script does not run, no data-lang is set, and the CSS below
-     leaves BOTH halves visible: the page degrades to what it was. -->
-<script>
-(function () {
-  var KEY = 'chronicle-lang', pick = null;
-  try { pick = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
 
-  var chose = (pick === 'he' || pick === 'en');
-  var hebrewBrowser = false;
-  if (!chose) {
-    var tags = (navigator.languages && navigator.languages.length)
-      ? navigator.languages : [navigator.language || ''];
-    // `iw` is the deprecated ISO code for Hebrew and some browsers still send it.
-    // Matched with an explicit separator rather than a word-boundary escape: this line was
-    // written with that escape once and a layer of escaping turned it into a literal
-    // BACKSPACE, so the test never matched and every Hebrew browser was
-    // served English - the one thing the detection exists to prevent, and
-    // invisible unless you load the page in a Hebrew browser.
-    hebrewBrowser = tags.some(function (t) { return /^(he|iw)([-_]|$)/i.test(t || ''); });
-    pick = hebrewBrowser ? 'he' : 'en';
-  }
-
-  // WHO IS OFFERED THE SWITCH is a different question from which language to
-  // draw, and it is answered with a different signal.
-  //
-  // A reader in Tel Aviv may want the other language; a reader in Toronto has
-  // no use for a Hebrew button and it only makes the page look unfinished. So
-  // the bar is shown to Israel and hidden from everyone else.
-  //
-  // Language alone cannot decide that. Plenty of Israelis run an
-  // English-language browser, and keying off `navigator.languages` would serve
-  // them English with NO WAY BACK to the Hebrew edition - which is the larger
-  // of the two mistakes available here. The timezone is what knows where the
-  // machine is, it needs no network and no third party, and it costs nothing
-  // if it is wrong: the worst case is one extra button.
-  //
-  // Not geo-IP. That means asking an outside service who the reader is, on a
-  // page whose whole claim is that nothing leaves the device.
-  var israel = false;
-  try {
-    israel = (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jerusalem');
-  } catch (e) { /* no Intl, or it threw: fall through to the language test */ }
-
-  // Anyone who has already switched keeps the bar, or they could not switch back.
-  if (chose || hebrewBrowser || pick === 'he' || israel) {
-    document.documentElement.setAttribute('data-offer', '1');
-  }
-
-  applyLanguage(pick);
-
-  // This script runs in <head>, BEFORE <title>, the meta description and the
-  // switch exist - so the calls above that reach for them find nothing and do
-  // nothing. That is deliberate: the <html> attributes have to be set before
-  // first paint or the page renders in one language and swaps. The rest is
-  // caught up once the document is parsed.
-  // Found by testing in a Hebrew browser: lang and dir were right while the
-  // title stayed Hebrew on the English page, which no amount of reading the
-  // script would have shown.
-  document.addEventListener('DOMContentLoaded', function () {
-    applyLanguage(document.documentElement.getAttribute('data-lang') || pick);
-  });
-})();
-
-// Shared by the opening choice and the switch, so the two cannot drift apart.
-// The <title> and the meta description are part of the page's language too:
-// a Hebrew title over an English page is what a search result would show.
-function applyLanguage(lang) {
-  var he = lang === 'he';
-  var d = document.documentElement;
-  d.setAttribute('data-lang', lang);
-  d.setAttribute('lang', lang);
-  d.setAttribute('dir', he ? 'rtl' : 'ltr');
-
-  var t = document.getElementById('pagetitle');
-  if (t) t.textContent = he
-    ? 'Chronicle - מעקב בריאות ותסמינים'
-    : 'Chronicle - Health & Symptom Diary';
-
-  var m = document.querySelector('meta[name="description"]');
-  if (m) m.setAttribute('content', m.getAttribute(he ? 'data-he' : 'data-en'));
-
-  // display:none did NOT keep the hidden label out of the accessible name,
-  // so the name is stated outright and both labels are decoration.
-  var b = document.getElementById('langswap');
-  if (b) b.setAttribute('aria-label',
-    he ? 'Switch to English' : 'מעבר לעברית');
-}
-</script>
-<title id="pagetitle">Chronicle - מעקב בריאות ותסמינים</title>
-<meta name="description" content="Chronicle - אפליקציה למעקב בריאות, תסמינים, שינה, תזונה ובדיקות דם, כולל ייבוא תוצאות מקובצי PDF של קופות החולים. איננו מפעילים שרתים ואיננו מקבלים את הנתונים."
-      data-he="Chronicle - אפליקציה למעקב בריאות, תסמינים, שינה, תזונה ובדיקות דם, כולל ייבוא תוצאות מקובצי PDF של קופות החולים. איננו מפעילים שרתים ואיננו מקבלים את הנתונים."
-      data-en="Chronicle - a private diary for health, symptoms, sleep, nutrition and lab results, with blood-test PDFs read on the device. We run no servers and never receive your data.">
+<title>Chronicle - מעקב בריאות ותסמינים</title>
+<meta name="description" content="Chronicle - אפליקציה למעקב בריאות, תסמינים, שינה, תזונה ובדיקות דם, כולל ייבוא תוצאות מקובצי PDF של קופות החולים. איננו מפעילים שרתים ואיננו מקבלים את הנתונים.">
 <link rel="canonical" href="https://chroniclehealth.app/">
-<link rel="icon" href="assets/logo.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/logo.png">
+<!-- Reciprocal alternates. These are the reason the split was worth doing: with one URL there was no second address to name, so hreflang could not be written at all. -->
+<link rel="alternate" hreflang="he" href="https://chroniclehealth.app/">
+<link rel="alternate" hreflang="en" href="https://chroniclehealth.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://chroniclehealth.app/en/">
+<link rel="icon" href="/assets/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo.png">
 <meta property="og:type" content="website">
+<!-- The share card. A fetcher runs no JavaScript, so these are written into
+     whichever document the build emits; `data-he`/`data-en` are the copy and
+     `content` is only the fallback for anyone reading this file directly.
+     See tools/build_site.py. -->
 <meta property="og:title" content="Chronicle - מעקב בריאות ותסמינים">
 <meta property="og:description" content="מעקב בריאות, תסמינים, שינה, תזונה ובדיקות דם - בלי שרתים ובלי חשבונות.">
 <meta property="og:url" content="https://chroniclehealth.app/">
@@ -425,10 +339,10 @@ function applyLanguage(lang) {
      who has no use for Hebrew. The head script sets `data-offer` for Israel
      and for anyone who has already chosen; see the reasoning there.
      Both attributes required, so the no-JS case stays hidden either way. */
-  .langbar { display:none; }
-  [data-lang][data-offer="1"] .langbar { display:flex; justify-content:flex-end;
+  .langbar { display:flex; justify-content:flex-end;
     max-width:94ch; margin:0 auto; padding:14px 20px 0; }
   .langswap { font:inherit; font-size:0.95rem; font-weight:600;
+    text-decoration:none; display:inline-block;
     color:var(--teal); background:rgba(255,255,255,0.78);
     border:1px solid rgba(0,109,119,0.28); border-radius:999px;
     padding:7px 16px; cursor:pointer; line-height:1.2;
@@ -447,17 +361,17 @@ function applyLanguage(lang) {
 </head>
 <body>
 
+
+
 <nav class="langbar" aria-label="Language">
-  <button type="button" id="langswap" class="langswap" aria-label="Switch language">
-    <span class="to-he" lang="he" aria-hidden="true">עברית</span><span class="to-en" lang="en" aria-hidden="true">English</span>
-  </button>
+  <a class="langswap" hreflang="en" lang="en" href="https://chroniclehealth.app/en/" aria-label="Switch to English">English</a>
 </nav>
 
 <main>
 
   <div class="he">
   <div class="hero">
-    <img class="logo" src="assets/logo.png" width="104" height="104"
+    <img class="logo" src="/assets/logo.png" width="104" height="104"
          alt="הסמל של Chronicle - האות C בנויה מעלים">
     <h1>Chronicle<span class="sheen" aria-hidden="true">Chronicle</span></h1>
     <p class="motto">הבריאות שלך. הסיפור שלך.</p>
@@ -471,7 +385,7 @@ function applyLanguage(lang) {
            git (commit 91f8537) the day Play goes live - the referrer tag on
            that href is what makes site installs attributable. -->
       <a class="store gp" href="https://play.google.com/store/apps/details?id=com.symptomics.chronicle&amp;referrer=utm_source%3Dchroniclehealth.app%26utm_medium%3Dbadge%26utm_campaign%3Dlanding">
-        <img src="assets/badge-google-play-he.png" alt="Google Play">
+        <img src="/assets/badge-google-play-he.png" alt="Google Play">
       </a>
     </div>
     <p class="store-note">גרסת ה-iPhone עדיין בתהליך אישור אצל Apple, והקישור
@@ -479,23 +393,23 @@ function applyLanguage(lang) {
   </div>
 
   <div class="shots">
-    <img src="assets/shot_01_home.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_01_home.jpg" width="480" height="853" loading="lazy"
          alt="מסך הבית של Chronicle - ציון בריאות יומי, צעדים וזמן מסך">
-    <img src="assets/shot_05_weekly_digest.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_05_weekly_digest.jpg" width="480" height="853" loading="lazy"
          alt="סיכום שבועי - מים, צעדים, שינה ותזונה, יום אחר יום">
-    <img src="assets/shot_02_insights.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_02_insights.jpg" width="480" height="853" loading="lazy"
          alt="תמונת מצב - ציון יחסי לכל אחד מחמישה תחומי בריאות">
-    <img src="assets/shot_03_bodymap.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_03_bodymap.jpg" width="480" height="853" loading="lazy"
          alt="מפת גוף לסימון מקום הכאב">
-    <img src="assets/shot_06_food.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_06_food.jpg" width="480" height="853" loading="lazy"
          alt="מעקב תזונה לפי חלוקת הצלחת המומלצת">
-    <img src="assets/shot_04_cognitive.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_04_cognitive.jpg" width="480" height="853" loading="lazy"
          alt="בדיקות קוגניטיביות - זיכרון, קשב ומהירות עיבוד">
-    <img src="assets/shot_08_links.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_08_links.jpg" width="480" height="853" loading="lazy"
          alt="מה מנבא תסמין - ההפרש בין ימים עם לימים בלי">
-    <img src="assets/shot_09_compare.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_09_compare.jpg" width="480" height="853" loading="lazy"
          alt="השוואה חופשית - בדיקת הקשר בין שני דברים שתיעדת">
-    <img src="assets/shot_07_visit.jpg" width="480" height="853" loading="lazy"
+    <img src="/assets/shot_07_visit.jpg" width="480" height="853" loading="lazy"
          alt="סיכום לביקור אצל הרופא - תסמינים, תרופות ובדיקות">
   </div>
 
@@ -522,11 +436,11 @@ function applyLanguage(lang) {
     <div class="card">
       <h2>לא רק יומן</h2>
       <ul>
-        <li><strong>סיכום לקראת תור אצל רופא/ה</strong> - בוחרים על אילו
+        <li><strong><a href="/appointment/">סיכום לקראת תור אצל רופא/ה</a></strong> - בוחרים על אילו
         תסמינים התור, והאפליקציה בונה מהתיעוד סיכום מסודר: כל כמה זמן,
         באיזו עוצמה, לאיזה כיוון זה הולך, ולצד זה התרופות הנוכחיות והמדדים
         האחרונים.</li>
-        <li><strong>ייבוא בדיקות דם מקובץ PDF</strong> - הקובץ מקופת החולים
+        <li><strong><a href="/blood-tests/">ייבוא בדיקות דם מקובץ PDF</a></strong> - הקובץ מקופת החולים
         נקרא במכשיר עצמו: שמות הבדיקות, התוצאות, טווחי הייחוס והתאריכים
         נשמרים כמדדים שאפשר לעקוב אחריהם, בלי להקליד שורה אחת.</li>
         <li><strong>קריאה משעון חכם</strong> - צעדים, דופק, שינה ואימונים,
@@ -551,8 +465,9 @@ function applyLanguage(lang) {
       <p>אין שרתים, אין חשבונות משתמש, אין פרסום, אין אנליטיקה ואין כלי מעקב.
       המידע נשמר מקומית במכשיר. אם גיבוי מערכת ההפעלה פעיל, עותק נשמר
       <strong>בחשבון הענן הפרטי שלך</strong> - לא אצלנו, ואיננו מקבלים ממנו דבר.</p>
-      <p><a href="privacy/">מדיניות הפרטיות המלאה</a> ·
-         <a href="terms/">תנאי השימוש</a></p>
+      <p><a href="/privacy/">מדיניות הפרטיות המלאה</a> ·
+         <a href="/changelog/">מה חדש</a> ·
+         <a href="/terms/">תנאי השימוש</a></p>
     </div>
 
     <div class="note wide">
@@ -595,155 +510,11 @@ function applyLanguage(lang) {
   -->
   </div><!-- /.he -->
 
-  <div class="en">
-    <div class="hero">
-      <img class="logo" src="assets/logo.png" width="104" height="104"
-           alt="The Chronicle mark - the letter C built from leaves">
-      <h1>Chronicle<span class="sheen" aria-hidden="true">Chronicle</span></h1>
-      <p class="motto">Your Health. Your Story.</p>
-      <p class="tagline">Track symptoms, sleep, food and activity, see the
-        patterns between them, and what makes a difference for you.
-        <strong>We run no servers and never receive your data.</strong></p>
 
-      <!-- THE ENGLISH EDITION IS A SEPARATE PACKAGE, and this href is the only
-           thing that knows it. `com.symptomics.chronicle` is distributed to
-           ISRAEL ONLY; `.en` is the 27-country listing. Pointing the English
-           badge at the Hebrew package sent every visitor outside Israel to a
-           store page that will not install for them - which it did from the
-           moment the English listing went live on 2026-11-25 until this was
-           caught, because the page was written when only one listing existed.
-           Nothing on the page or in the build can notice: both hrefs are
-           valid URLs to real listings. -->
-      <div class="stores">
-        <a class="store gp" href="https://play.google.com/store/apps/details?id=com.symptomics.chronicle.en&amp;referrer=utm_source%3Dchroniclehealth.app%26utm_medium%3Dbadge%26utm_campaign%3Dlanding">
-          <img src="assets/badge-google-play-en.png" alt="Google Play">
-        </a>
-      </div>
-      <p class="store-note">The iPhone version is still going through approval
-      with Apple. That link goes up here as soon as it is available to
-      download.</p>
-    </div>
-
-    <div class="shots">
-      <img src="assets/shot_01_home_en.jpg" width="480" height="853" loading="lazy"
-           alt="Chronicle's home screen - daily health score, steps and screen time">
-      <img src="assets/shot_05_weekly_digest_en.jpg" width="480" height="853" loading="lazy"
-           alt="Weekly digest - water, steps, sleep and nutrition, day by day">
-      <img src="assets/shot_02_insights_en.jpg" width="480" height="853" loading="lazy"
-           alt="Snapshot - a relative score for each of five health domains">
-      <img src="assets/shot_03_bodymap_en.jpg" width="480" height="853" loading="lazy"
-           alt="A body map for marking where it hurts">
-      <img src="assets/shot_06_food_en.jpg" width="480" height="853" loading="lazy"
-           alt="Nutrition tracking by the recommended plate division">
-      <img src="assets/shot_04_cognitive_en.jpg" width="480" height="853" loading="lazy"
-           alt="Cognitive tests - memory, attention and processing speed">
-      <img src="assets/shot_08_links_en.jpg" width="480" height="853" loading="lazy"
-           alt="What predicts a symptom - your days with it against your days without">
-      <img src="assets/shot_09_compare_en.jpg" width="480" height="853" loading="lazy"
-           alt="Free comparison - testing the link between any two things you log">
-      <img src="assets/shot_07_visit_en.jpg" width="480" height="853" loading="lazy"
-           alt="A summary for a doctor's visit - symptoms, medication and tests">
-    </div>
-
-    <p class="lede">If you live with migraines, you want to know what comes
-    before them. If you have started a new medication, you want to see
-    whether anything actually changed. If you are watching your blood
-    pressure, you want the number over time, not once every six months.<br>
-    <b>All of it needs the same thing: tracking that lasts longer than a
-    week.</b> In Chronicle logging takes seconds: pick from ready-made
-    lists, mark where it hurts on a body map, or dictate a note. Your watch adds
-    sleep, steps and workouts on its own. We run no servers and receive none of
-    it.</p>
-
-    <div class="grid">
-      <div class="card">
-        <h2>What you record</h2>
-        <p>Chronicle lets you record what affects how you feel, over time, and
-        see how those things relate to each other:</p>
-        <ul>
-          <li>symptoms, mood and sleep;</li>
-          <li>nutrition, exercise and medications;</li>
-          <li>biometrics, blood-test results, questionnaires and cognitive
-          tests.</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h2>Not just a diary</h2>
-        <ul>
-          <li><strong>A summary for a doctor's appointment</strong> - pick
-          which symptoms the visit is about and the app builds a structured
-          recap from what you logged: how often, how severe, which way it is
-          heading, alongside your current medications and latest readings.</li>
-          <li><strong>Blood-test import from a PDF</strong> - your health
-          fund's file is read on the device itself: test names, results,
-          reference ranges and dates become measures you can follow, without
-          typing a single line.</li>
-          <li><strong>Readings from a smartwatch</strong> - steps, heart
-          rate, sleep and workouts, through Health Connect.</li>
-          <li><strong>Voice notes and barcode scanning</strong> - instead of
-          typing it in.</li>
-          <li><strong>Personal experiment</strong> - test whether one change
-          actually makes a difference for you, and see what came of it.</li>
-          <li><strong>Knowledge centre</strong> - around 290 health
-          entries, from lab tests to sleep, nutrition and mental health:
-          what it is, why it matters, what affects it, and which common
-          beliefs about it are simply wrong. Every entry is built on
-          recognised medical sources.</li>
-          <li><strong>Guided meditations</strong> - nine recorded practices,
-          and guided breathing exercises.</li>
-          <li><strong>Insights and periodic reports</strong> - built from
-          what you recorded.</li>
-        </ul>
-      </div>
-
-
-      <div class="card">
-        <h2>Privacy comes first</h2>
-        <p>No servers, no user accounts, no ads, no analytics, no trackers.
-        Everything is stored locally on the device. If your operating system's
-        backup is on, a copy also sits in <strong>your own cloud account</strong>
-        - not ours, and we receive nothing from it.</p>
-        <p><a href="privacy/">Read the full privacy policy</a> ·
-           <a href="terms/">Terms of service</a></p>
-      </div>
-
-      <div class="note wide">
-        <strong>The app is free.</strong> There is no subscription and nothing to
-        pay. Anyone who installs it and first opens it
-        <strong>before 1 February 2027</strong> keeps the features open to them
-        free of charge - even if a paid tier opens later.
-      </div>
-    </div>
-
-    <p class="disclaimer">Chronicle is an information and wellbeing tool. It is
-    not a medical device and does not provide medical advice, diagnosis or
-    treatment.</p>
-
-    <footer>
-      <p><strong>Developer and publisher:</strong> Offir Laufer, a sole
-      proprietor registered in Israel, trading as Chronicle.<br>
-      <strong>Contact:</strong>
-      <a href="mailto:support@chroniclehealth.app">support@chroniclehealth.app</a></p>
-    </footer>
-  </div>
 
 </main>
 
-<!-- Switching is available in BOTH directions and the choice is remembered:
-     an Israeli visitor who wants English gets English, and keeps it on the
-     next visit. Auto-detection only picks the opening language. -->
-<script>
-(function () {
-  var btn = document.getElementById('langswap');
-  if (!btn) return;
-  btn.addEventListener('click', function () {
-    var next = document.documentElement.getAttribute('data-lang') === 'he' ? 'en' : 'he';
-    applyLanguage(next);
-    try { localStorage.setItem('chronicle-lang', next); } catch (e) { /* private mode */ }
-  });
-})();
-</script>
+
 
 <script type="application/ld+json">
 {
@@ -752,9 +523,9 @@ function applyLanguage(lang) {
   "name": "Chronicle",
   "applicationCategory": "HealthApplication",
   "operatingSystem": "Android, iOS",
-  "inLanguage": ["he-IL", "en"],
+  "inLanguage": "he-IL",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" },
-  "description": "מעקב בריאות, תסמינים, שינה, תזונה ובדיקות דם, כולל ייבוא תוצאות מקובצי PDF של קופות החולים. איננו מפעילים שרתים ואיננו מקבלים את הנתונים.",
+  "description": "Chronicle - אפליקציה למעקב בריאות, תסמינים, שינה, תזונה ובדיקות דם, כולל ייבוא תוצאות מקובצי PDF של קופות החולים. איננו מפעילים שרתים ואיננו מקבלים את הנתונים.",
   "url": "https://chroniclehealth.app/",
   "author": { "@type": "Organization", "name": "Chronicle", "email": "support@chroniclehealth.app" }
 }
