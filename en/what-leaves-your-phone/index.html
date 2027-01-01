@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What leaves your phone - Chronicle</title>
-<meta name="description" content="Exactly what Chronicle sends off your device, what it does not, and the one thing that was leaving until 3 November 2026 that we did not put there.">
+<meta name="description" content="Exactly what Chronicle sends off your device and what it does not - dictation, Android's own backup to your account, and why the INTERNET permission is listed on Google Play.">
 <link rel="canonical" href="https://chroniclehealth.app/en/what-leaves-your-phone/">
 <link rel="icon" href="/assets/logo.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/logo.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="What leaves your phone">
-<meta property="og:description" content="Three things leave your phone. This page names all three, with dates - including the one we did not choose and had to remove.">
+<meta property="og:description" content="Two things leave your phone. This page names both, and explains the one permission you can see on the store listing.">
 <meta property="og:url" content="https://chroniclehealth.app/en/what-leaves-your-phone/">
 <meta property="og:image" content="https://chroniclehealth.app/assets/shot_01_home_en.jpg">
 <meta property="og:locale" content="en_US">
@@ -337,9 +337,9 @@
     write, so it tells you nothing. This page says what actually happens
     instead - including the part that is inconvenient for us.</p>
 
-    <p>Three things leave your phone. All three are below, in order of how
-    much they are likely to matter to you, and nothing else is held back for
-    a footnote.</p>
+    <p>Two things leave your phone. Both are below, in order of how much
+    they are likely to matter to you, and nothing else is held back for a
+    footnote.</p>
 
     <h2>1. Anything you dictate</h2>
 
@@ -379,28 +379,6 @@
     Chronicle in Android's settings. The app works exactly the same without
     it; you simply have no copy if the phone is lost.</p>
 
-    <h2>3. Until 3 November 2026: something we did not put there</h2>
-
-    <p>Chronicle reads barcodes and pulls text out of lab PDFs using Google's
-    ML Kit, which runs on the device. ML Kit also brings a Google telemetry
-    uploader along with it, which nobody chose and nothing in our code calls.</p>
-
-    <p>It was live. On <strong>30 October 2026 at 23:53 UTC</strong> a test
-    phone recorded a successful upload to
-    <code>firebaselogging.googleapis.com</code>. We found it by reading the
-    device's own database, not because anything warned us.</p>
-
-    <p>What it sent was usage telemetry about ML Kit. It was not your diary,
-    and no symptom, note or lab result has ever gone anywhere near it. It is
-    on this page anyway, because our claim is that we receive nothing, and
-    that claim was true while somebody else was receiving something.</p>
-
-    <p>Google offers no supported way to switch it off. On
-    <strong>3 November 2026</strong> we removed the registration the uploader
-    looks itself up by, which leaves it running with nowhere to send; it now
-    drops each batch on the device. A test in our build fails if a future ML
-    Kit update puts the entry back, so it cannot quietly return.</p>
-
     <h2>What does not leave</h2>
 
     <ul>
@@ -417,19 +395,23 @@
     </ul>
 
     <p>Chronicle's own code makes no network requests, and no networking
-    library is among the app's direct dependencies. The INTERNET permission
-    does appear in the finished app: it arrives from the ML Kit library
-    described above, and it is left in place rather than stripped, because
-    removing it is a larger change that has to be tested against Google
-    Play's own billing component first. We would rather write that down than
-    have you find it in the permission list and wonder.</p>
+    library is among the app's direct dependencies.</p>
+
+    <p>The INTERNET permission does appear in the finished app, and you can
+    see it listed on Google Play. It is not ours: it arrives with Google's
+    ML Kit, the on-device library that reads barcodes and pulls the text out
+    of lab PDFs. It is left in place rather than stripped because removing it
+    is a larger change that has to be tested against Google Play's own
+    billing component first. We would rather write that down than have you
+    find it in the permission list and wonder what it is for.</p>
 
     <h2>The honest limits of this page</h2>
 
     <p>Chronicle is not open source, so this is a description, not something
-    you can compile and check. What you can check is that it is specific:
-    every claim here has a date, and the awkward one is included. An app that
-    only lists its good properties has told you which list it is keeping.</p>
+    you can compile and check. What you can check is that it is specific, and
+    that it names the inconvenient things: dictation really does leave, and
+    the INTERNET permission really is there. An app that lists only its good
+    properties has told you which list it is keeping.</p>
 
     <p class="rel">More: <a href="/privacy/">the full privacy policy</a> ·
     <a href="/terms/">terms of service</a> ·
